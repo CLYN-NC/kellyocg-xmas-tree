@@ -185,7 +185,7 @@ const treeGroup=new THREE.Group();spinner.add(treeGroup);
  list.forEach((b,i)=>{d.position.set(0,b[0],0);d.rotation.order='YXZ';d.rotation.set(b[4],b[1],-b[3]);d.scale.set(b[2],1,b[2]*b[5]);d.updateMatrix();im.setMatrixAt(i,d.matrix);const t=.4+rnd()*.3;col.setRGB(t*.8,t,t*.7);im.setColorAt(i,col);});
  treeGroup.add(im);
  const core=new THREE.Mesh(new THREE.CylinderGeometry(.04,R0*.58,TOP-Y0+.1,24,1,true),M({color:0x0c2a16,roughness:1,side:THREE.DoubleSide}));core.position.y=(TOP+Y0)/2;treeGroup.add(core);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,TOP+.2,12),M({color:0x4a2c14,roughness:1}));trunk.position.y=(TOP+.2)/2;treeGroup.add(trunk);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,TOP-.2,12),M({color:0x4a2c14,roughness:1}));trunk.position.y=(TOP-.2)/2;treeGroup.add(trunk);
  const stand=M({color:0x15110e,metalness:.7,roughness:.45});for(let i=0;i<4;i++){const lg=box(.9,.05,.07,stand,0,.05,0,treeGroup);lg.position.set(Math.cos(i*Math.PI/2)*.38,.05,Math.sin(i*Math.PI/2)*.38);lg.rotation.y=-i*Math.PI/2;}
  const skirt=new THREE.Mesh(new THREE.CircleGeometry(.8,48),M({color:0xf4efe6,roughness:1,envMapIntensity:.2}));skirt.rotation.x=-Math.PI/2;skirt.position.y=.012;treeGroup.add(skirt);
  // lights: wire + glowing bulbs spiralling round the tree
@@ -207,14 +207,14 @@ const topStar=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.07,beve
 topStar.geometry.center();topStar.position.set(0,TOP+.12,0);topStar.scale.setScalar(.7);spinner.add(topStar);
 const starGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd36a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));starGlow.position.copy(topStar.position);starGlow.scale.set(.55,.55,1);spinner.add(starGlow);
 const starLabel=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex,transparent:true,depthWrite:false,depthTest:false}));starLabel.position.set(0,TOP+1.26,0);starLabel.scale.set(1.0,.25,1);starLabel.visible=false;spinner.add(starLabel);
-const medal=new THREE.Group();medal.position.set(0,TOP+.12,.075);medal.scale.setScalar(.58);medal.visible=false;spinner.add(medal);
-const medalMats=[0,1].map(()=>new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,envMapIntensity:.8,emissive:0xffffff,emissiveIntensity:.35}));
-[0,1].forEach(i=>{const d=new THREE.Mesh(new THREE.CircleGeometry(.2,48),medalMats[i]);d.position.z=i?-.022:.022;if(i)d.rotation.y=Math.PI;medal.add(d);});
-medal.add(new THREE.Mesh(new THREE.TorusGeometry(.21,.026,12,48),new THREE.MeshStandardMaterial({color:0xe0a82a,metalness:1,roughness:.25,envMapIntensity:1.6})));
+const medal=new THREE.Group();medal.position.set(0,TOP+.12,0);medal.scale.setScalar(.8);medal.visible=false;spinner.add(medal);
+const medalMats=[0,1].map(()=>new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1}));
+[0,1].forEach(i=>{const d=new THREE.Mesh(new THREE.CircleGeometry(.2,48),medalMats[i]);d.position.z=i?-.062:.062;d.renderOrder=20;if(i)d.rotation.y=Math.PI;medal.add(d);});
+[.062,-.062].forEach(z=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.21,.026,12,48),new THREE.MeshStandardMaterial({color:0xe0a82a,metalness:1,roughness:.25,envMapIntensity:1.6}));r.position.z=z;medal.add(r);});
 let starData=null;
 function drawLabel(txt){const c=labelTex.image,g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle='rgba(30,16,6,.86)';g.beginPath();g.roundRect(6,14,w-12,h-28,50);g.fill();g.strokeStyle='#ffd166';g.lineWidth=5;g.stroke();g.fillStyle='#ffd166';g.font='800 46px Nunito,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+2);labelTex.needsUpdate=true;}
 function applyStar(d){const ok=d&&(d.msg||d.photo);starData=ok?d:null;medal.visible=!!(ok&&d.photo&&PHOTO_RE.test(d.photo));
- if(medal.visible){const t=ptex(d.photo);medalMats.forEach(m=>{m.map=t;m.emissiveMap=t;m.needsUpdate=true;});}
+ if(medal.visible){const t=ptex(d.photo);medalMats.forEach(m=>{m.map=t;m.needsUpdate=true;});}
  drawLabel(ok?'★ Ryan\'s star':'★ Reserved for Ryan');}
 const starPL=new THREE.PointLight(0xffc860,1.5,3,2);starPL.position.set(0,TOP+.1,.2);spinner.add(starPL);
 
@@ -432,7 +432,7 @@ function frame(){const t=clock.getElapsedTime(),now=performance.now();
  snowL.forEach((L,li)=>{const a=L.m.geometry.attributes.position;for(let i=0;i<L.n;i++){let y=a.getY(i)-L.vy*.012,x=a.getX(i)+Math.sin(t*.7+i*1.7)*.0025*(li+1)-.0015*(li+1);if(y<SNY1){y=SNY0;}a.setXY(i,x,y);}a.needsUpdate=true;});
  walkers.forEach(k=>{const a=t*k.speed*2+k.ph,x=Math.sin(a),dir=Math.cos(a)>0?1:-1;k.sp.position.x=k.base.x+x*k.amp;const step=Math.abs(Math.sin(t*k.speed*(k.kind===2?14:7)+k.ph*3));k.sp.position.y=k.base.y+step*k.bobH;k.sp.material.rotation=Math.sin(t*k.speed*7+k.ph)*(k.kind===2?.05:.025);k.sp.scale.x=(k.kind===2?-dir:1)*k.w;});
  if(lightGlow)lightGlow.material.opacity=.85+.12*Math.sin(t*2.3);
- starGlow.material.opacity=.7+.25*Math.sin(t*2.6);medal.rotation.y=-spinner.rotation.y;
+ starGlow.material.opacity=.7+.25*Math.sin(t*2.6);
  ornRoot.children.forEach(h=>{const s=h.userData.swing;if(s)s.rotation.z=Math.sin(t*1.2+h.userData.phase)*.05;if(h.userData.born){const k=Math.min(1,(now-h.userData.born)/700);h.scale.setScalar(SCALE*(k<1?(1+.4*Math.sin(k*Math.PI))*k:1));if(k>=1)h.userData.born=0;}});
  if(ghost){const s=ghost.userData.swing;s.rotation.z=Math.sin(t*3)*.06;ghost.scale.setScalar(SCALE*(1+.06*Math.sin(t*5)));}
  renderer.render(scene,camera);requestAnimationFrame(frame);}
