@@ -204,19 +204,19 @@ const hullPts=[];for(let y=Y0;y<=TOP;y+=.05)hullPts.push(new THREE.Vector2(Math.
 const hull=new THREE.Mesh(new THREE.LatheGeometry(hullPts,64),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide}));spinner.add(hull);
 const starShape=new THREE.Shape();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5+Math.PI,r=i%2?.12:.27;(i?starShape.lineTo:starShape.moveTo).call(starShape,Math.cos(a)*r,Math.sin(a)*r);}
 const topStar=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.07,bevelEnabled:true,bevelThickness:.025,bevelSize:.02,bevelSegments:2}),M({color:0xf2b829,metalness:1,roughness:.22,emissive:0xff9d00,emissiveIntensity:.55,envMapIntensity:1.6}));
-topStar.geometry.center();topStar.position.set(0,TOP+.12,0);topStar.scale.setScalar(.7);spinner.add(topStar);
-const starGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd36a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));starGlow.position.copy(topStar.position);starGlow.scale.set(.55,.55,1);spinner.add(starGlow);
+topStar.geometry.center();topStar.position.set(0,TOP+.22,0);topStar.scale.setScalar(1.35);spinner.add(topStar);
+const starGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd36a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));starGlow.position.copy(topStar.position);starGlow.scale.set(1.0,1.0,1);spinner.add(starGlow);
 const starLabel=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex,transparent:true,depthWrite:false,depthTest:false}));starLabel.position.set(0,TOP+1.26,0);starLabel.scale.set(1.0,.25,1);starLabel.visible=false;spinner.add(starLabel);
-const medal=new THREE.Group();medal.position.set(0,TOP+.12,0);medal.scale.setScalar(.8);medal.visible=false;spinner.add(medal);
+const medal=new THREE.Group();medal.position.set(0,TOP+.22,0);medal.scale.setScalar(1.0);medal.visible=false;spinner.add(medal);
 const medalMats=[0,1].map(()=>new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1}));
-[0,1].forEach(i=>{const d=new THREE.Mesh(new THREE.CircleGeometry(.2,48),medalMats[i]);d.position.z=i?-.062:.062;d.renderOrder=20;if(i)d.rotation.y=Math.PI;medal.add(d);});
-[.062,-.062].forEach(z=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.21,.026,12,48),new THREE.MeshStandardMaterial({color:0xe0a82a,metalness:1,roughness:.25,envMapIntensity:1.6}));r.position.z=z;medal.add(r);});
+[0,1].forEach(i=>{const d=new THREE.Mesh(new THREE.CircleGeometry(.2,48),medalMats[i]);d.position.z=i?-.14:.14;d.renderOrder=20;if(i)d.rotation.y=Math.PI;medal.add(d);});
+[.14,-.14].forEach(z=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.21,.026,12,48),new THREE.MeshStandardMaterial({color:0xe0a82a,metalness:1,roughness:.25,envMapIntensity:1.6}));r.position.z=z;medal.add(r);});
 let starData=null;
 function drawLabel(txt){const c=labelTex.image,g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle='rgba(30,16,6,.86)';g.beginPath();g.roundRect(6,14,w-12,h-28,50);g.fill();g.strokeStyle='#ffd166';g.lineWidth=5;g.stroke();g.fillStyle='#ffd166';g.font='800 46px Nunito,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+2);labelTex.needsUpdate=true;}
 function applyStar(d){const ok=d&&(d.msg||d.photo);starData=ok?d:null;medal.visible=!!(ok&&d.photo&&PHOTO_RE.test(d.photo));
  if(medal.visible){const t=ptex(d.photo);medalMats.forEach(m=>{m.map=t;m.needsUpdate=true;});}
  drawLabel(ok?'★ Ryan\'s star':'★ Reserved for Ryan');}
-const starPL=new THREE.PointLight(0xffc860,1.5,3,2);starPL.position.set(0,TOP+.1,.2);spinner.add(starPL);
+const starPL=new THREE.PointLight(0xffc860,1.5,3,2);starPL.position.set(0,TOP+.2,.3);spinner.add(starPL);
 
 const giftGroup=new THREE.Group();giftGroup.position.set(-.08,.47,0);scene.add(giftGroup);
 /* presents in front of the tree, standing on the snow */
