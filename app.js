@@ -207,11 +207,10 @@ const topStar=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.07,beve
 topStar.geometry.center();topStar.position.set(0,TOP+.12,0);topStar.scale.setScalar(.7);spinner.add(topStar);
 const starGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd36a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));starGlow.position.copy(topStar.position);starGlow.scale.set(.55,.55,1);spinner.add(starGlow);
 const starLabel=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex,transparent:true,depthWrite:false,depthTest:false}));starLabel.position.set(0,TOP+1.26,0);starLabel.scale.set(1.0,.25,1);starLabel.visible=false;spinner.add(starLabel);
-const medal=new THREE.Group();medal.position.set(0,TOP+.7,.05);medal.visible=false;spinner.add(medal);
+const medal=new THREE.Group();medal.position.set(0,TOP+.12,.075);medal.scale.setScalar(.58);medal.visible=false;spinner.add(medal);
 const medalMats=[0,1].map(()=>new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,envMapIntensity:.8,emissive:0xffffff,emissiveIntensity:.35}));
 [0,1].forEach(i=>{const d=new THREE.Mesh(new THREE.CircleGeometry(.2,48),medalMats[i]);d.position.z=i?-.022:.022;if(i)d.rotation.y=Math.PI;medal.add(d);});
 medal.add(new THREE.Mesh(new THREE.TorusGeometry(.21,.026,12,48),new THREE.MeshStandardMaterial({color:0xe0a82a,metalness:1,roughness:.25,envMapIntensity:1.6})));
-{const th=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.2,6),new THREE.MeshStandardMaterial({color:0xe0a82a,metalness:1,roughness:.3}));th.position.y=-.27;medal.add(th);}
 let starData=null;
 function drawLabel(txt){const c=labelTex.image,g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle='rgba(30,16,6,.86)';g.beginPath();g.roundRect(6,14,w-12,h-28,50);g.fill();g.strokeStyle='#ffd166';g.lineWidth=5;g.stroke();g.fillStyle='#ffd166';g.font='800 46px Nunito,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+2);labelTex.needsUpdate=true;}
 function applyStar(d){const ok=d&&(d.msg||d.photo);starData=ok?d:null;medal.visible=!!(ok&&d.photo&&PHOTO_RE.test(d.photo));
